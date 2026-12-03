@@ -415,10 +415,10 @@ Owner's rules (2026-11-10): a deposit does not lock an order. A client can chang
 - Found, not changed (owner decision): two overlapping to-do lists (Whiteboard 27 rows, Needs you 22 rows); ~9 screens that show "where are the jobs" (Job cards, Job tracker, Status board, Progress check, Departments, Stations, Assign work, Whiteboard, To accept); Hunters has 8 tabs that are mostly filters of one list; orphan pages `dashboard` and `staff-overview` (no menu entry). Proposal given to the owner: ~6 sections / ~20 tabs.
 
 
-## Phase 1 of the staff app tidy-up: Today is a to-do list management can prioritise (migration 084)
+## Phase 1 of the staff app tidy-up: Today is a to-do list management can prioritise (migration 085; it was numbered 084 for a few hours, the same number as No Skinning)
 - The Whiteboard and Needs you tabs are now one tab, "To-do list" (`TodayScreen` + `TodoList.tsx`; `SummarySheet` deleted, the `whiteboard` view still opens the same screen so old links work). 29 items are worked out by the app (each has a stable key and a stage: Arrivals, Money, Workshop, Hunters, Outfitters, Messages). Until management chooses, red items start as Top priority, amber as To do, blue as When there is time.
 - Management (admin, studio manager) press "Prioritise": High / Normal / Low / Hide for now on each item, up and down arrows (with the All filter), and "Add a to-do" (title, detail, who it is for, due date, importance). The person it is for (or management) ticks it off; ticked items show for a day with "Put back". Everyone on the staff sees the same list in the same order. Tables `todo_priorities` and `todo_items`, RPCs `staff_save_todo_order`, `staff_add_todo`, `staff_finish_todo`, `staff_reopen_todo`; every change is in `audit_log`.
-- Before SQL 084 is run the list still works; prioritising and adding to-dos show "not switched on yet".
+- Before SQL 085 is run the list still works; prioritising and adding to-dos show "not switched on yet".
 - Next phases (agreed with the owner 2026-12-03): 2 menu tidy (about 20 tabs, rest under More, plain names), 3 Orders (one status line per order, merge the job overviews), 4 start-of-work (one tap or automatic after payment), 5 milestones and times on every order, 6 clean-up (orphan screens, warnings, real-data check).
 
 

@@ -18,7 +18,8 @@ select * from (values
   ('081 sign-up type and passport',         exists (select 1 from pg_proc where proname = 'hunter_save_passport')),
   ('082 hunt film and hunter photos',      to_regclass('public.memory_videos') is not null),
   ('083 share an album with the workshop', to_regclass('public.photo_shares') is not null),
-  ('084 to-do list management can prioritise', to_regclass('public.todo_priorities') is not null),
+  ('084 no Skinning department', not exists (select 1 from hunt_documents where current_department = 'skinning' and status not in ('completed', 'complete', 'cancelled'))),
+  ('085 to-do list management can prioritise', to_regclass('public.todo_priorities') is not null),
   ('Phones that have notifications on',      coalesce((select count(*) from push_subscriptions), 0) > 0)
 ) as t(what, ok)
 order by what;

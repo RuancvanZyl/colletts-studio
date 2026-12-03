@@ -1,4 +1,4 @@
--- 084: the Today screen is a to-do list that management can prioritise.
+-- 085: the Today screen is a to-do list that management can prioritise.
 --  * todo_priorities: management's order and priority (high, normal, low, hidden for now) for every to-do. The to-dos that the app works out by
 --    itself (a hunter needs a quote, animals have arrived ...) are kept here by their name; to-dos management adds are kept by 'item:<id>'.
 --  * todo_items: to-dos management writes down themselves, with a person and a due date, ticked off when done.
