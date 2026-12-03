@@ -377,7 +377,8 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
   };
 
   // ── The menu: a few plain sections; related screens are tabs inside them ────────────
-  interface Section { key: string; label: string; icon: React.ComponentType<{ className?: string }>; tabs: { view: TaxidermyView; label: string; badge?: number | null }[] }
+  interface Section { key: string; label: string; icon: React.ComponentType<{ className?: string }>; tabs: { view: TaxidermyView; label: string; badge?: number | null; more?: boolean }[] }
+  // About twenty tabs people use all day; everything else waits under "More" in the same section (`more: true`). Nothing was removed.
   const allSections: Section[] = [
     { key: 'today', label: isAdmin || isBookkeeper ? 'Today' : 'My work', icon: Home, tabs: [
       { view: 'summary',    label: 'To-do list' },
@@ -387,33 +388,31 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
     { key: 'checkin', label: 'Check in', icon: ClipboardCheck, tabs: [
       { view: 'arrival',     label: 'Check in trophies' },
       { view: 'receiving',   label: 'Receiving sheet' },
-      { view: 'scan',        label: 'Scan parts' },
-      { view: 'quick-entry', label: 'Quick job entry' },
+      { view: 'scan',        label: 'Scan parts', more: true },
+      { view: 'quick-entry', label: 'Quick job entry', more: true },
     ] },
     { key: 'hunters', label: 'Hunters', icon: Users, tabs: [
       { view: 'clients',              label: 'All hunters' },
       { view: 'client-care',          label: 'Need contact' },
-      { view: 'awaiting-instruction', label: 'Waiting for mounts' },
       { view: 'documents',            label: 'Documents' },
-      { view: 'deadline-watch',       label: 'Past deadline' },
-      { view: 'outfitters',           label: 'Outfitters' },
-      { view: 'status-board',         label: 'Status board' },
-      { view: 'hunt-archive',         label: 'Archive' },
+      { view: 'awaiting-instruction', label: 'Waiting for mounts', more: true },
+      { view: 'deadline-watch',       label: 'Past deadline', more: true },
+      { view: 'outfitters',           label: 'Outfitters', more: true },
+      { view: 'status-board',         label: 'Status board', more: true },
+      { view: 'hunt-archive',         label: 'Archive', more: true },
     ] },
     { key: 'workshop', label: 'Workshop', icon: Scissors, tabs: [
       { view: 'incoming',       label: 'To accept' },
-      { view: 'rejections',     label: 'Rejected skins' },
       { view: 'workshop-brief', label: 'Job cards' },
       { view: 'stations',       label: 'Stations' },
-      { view: 'dispatch',       label: 'Assign work' },
-      { view: 'inventory',      label: 'Job tracker' },
-      { view: 'dept-progress',  label: 'Departments' },
-      { view: 'progress-check', label: 'Progress check' },
-    ] },
-    { key: 'shipping', label: 'Shipping', icon: Package, tabs: [
-      { view: 'packing',       label: 'Packing' },
-      { view: 'photos-admin',  label: 'Photos & dispatch' },
-      { view: 'ready-to-ship', label: 'Ready to ship' },
+      { view: 'rejections',     label: 'Rejected skins' },
+      { view: 'dispatch',       label: 'Assign work', more: true },
+      { view: 'inventory',      label: 'Job tracker', more: true },
+      { view: 'dept-progress',  label: 'Departments', more: true },
+      { view: 'progress-check', label: 'Progress check', more: true },
+      { view: 'packing',        label: 'Packing', more: true },
+      { view: 'photos-admin',   label: 'Photos & dispatch', more: true },
+      { view: 'ready-to-ship',  label: 'Ready to ship', more: true },
     ] },
     { key: 'messages', label: 'Messages', icon: MessageCircle, tabs: [
       { view: 'messages',     label: 'Team', badge: unreadMessages },
@@ -423,16 +422,16 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
     { key: 'money', label: 'Money', icon: CreditCard, tabs: [
       { view: 'quotes',               label: 'Quotes' },
       { view: 'payment-confirmation', label: 'Payments' },
-      { view: 'invoices',             label: 'Invoices' },
+      { view: 'invoices',             label: 'Invoices', more: true },
     ] },
     { key: 'setup', label: 'Setup', icon: Settings, tabs: [
       { view: 'staff-management', label: 'Staff' },
       { view: 'workshop-setup',   label: 'Checklists' },
-      { view: 'document-types',   label: 'Required documents' },
-      { view: 'permit-numbers',   label: 'Permit numbers' },
-      { view: 'animal-guide',     label: 'Animal guide' },
       { view: 'admin',            label: 'Settings' },
-      { view: 'dropbox-import',   label: 'Dropbox import' },
+      { view: 'document-types',   label: 'Required documents', more: true },
+      { view: 'permit-numbers',   label: 'Permit numbers', more: true },
+      { view: 'animal-guide',     label: 'Animal guide', more: true },
+      { view: 'dropbox-import',   label: 'Dropbox import', more: true },
     ] },
   ];
 
