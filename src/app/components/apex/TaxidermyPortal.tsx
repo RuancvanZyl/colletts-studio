@@ -5,7 +5,6 @@ import { getStaffDepartments, STALL_HOURS } from '../../../lib/pipeline';
 import { toast } from 'sonner';
 import { MyTasks } from './taxidermy/MyTasks';
 import { WorkshopDashboard } from './taxidermy/WorkshopDashboard';
-import { SummarySheet } from './taxidermy/SummarySheet';
 import { PartScanningStation } from './taxidermy/PartScanningStation';
 import { ArrivalCheckIn } from './taxidermy/ArrivalCheckIn';
 import { ReceivingSheet } from './taxidermy/ReceivingSheet';
@@ -195,7 +194,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
     if (!profile?.role || landed) return;
     setLanded(true);
     if (startedAt) return;   // they were somewhere already: leave them there
-    if (['admin', 'studio_manager'].includes(profile.role)) setCurrentView('whiteboard');
+    if (['admin', 'studio_manager'].includes(profile.role)) setCurrentView('summary');
     else if (profile.role === 'bookkeeper') setCurrentView('payment-confirmation');
     else setCurrentView('tasks');
   }, [profile?.role, landed]);
@@ -289,7 +288,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
   }, [profile?.id, profile?.role]);
 
   // The screen people land on, and where Back ends
-  const homeView: TaxidermyView = ['admin', 'studio_manager'].includes(profile?.role ?? '') ? 'whiteboard' : profile?.role === 'bookkeeper' ? 'payment-confirmation' : 'tasks';
+  const homeView: TaxidermyView = ['admin', 'studio_manager'].includes(profile?.role ?? '') ? 'summary' : profile?.role === 'bookkeeper' ? 'payment-confirmation' : 'tasks';
   useBack(sidebarOpen, () => setSidebarOpen(false));
   useBack(searchOpen, () => setSearchOpen(false));
 
@@ -381,8 +380,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
   interface Section { key: string; label: string; icon: React.ComponentType<{ className?: string }>; tabs: { view: TaxidermyView; label: string; badge?: number | null }[] }
   const allSections: Section[] = [
     { key: 'today', label: isAdmin || isBookkeeper ? 'Today' : 'My work', icon: Home, tabs: [
-      { view: 'whiteboard', label: 'Whiteboard' },
-      { view: 'summary',    label: 'Needs you' },
+      { view: 'summary',    label: 'To-do list' },
       { view: 'tasks',      label: 'My tasks', badge: isAdmin ? null : myTaskCount },
       { view: 'daily-todo', label: 'Daily list' },
     ] },
@@ -456,7 +454,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
       case 'daily-todo':      return <DailyTodoList onNavigateDept={navigate} />;
       case 'tasks':           return <MyTasks />;
       case 'summary':         return <TodayScreen onNavigate={navigate} />;
-      case 'whiteboard':      return <SummarySheet onNavigate={navigate} />;
+      case 'whiteboard':      return <TodayScreen onNavigate={navigate} />;   // the old Whiteboard is now the to-do list
       case 'animal-guide':    return <AnimalGuideEditor />;
       case 'outfitters':      return <Outfitters onOpenQuote={(id) => navigate('quotes', id)} />;
       case 'documents':       return <HuntDocuments key={navClientId ?? 'all'} initialHuntId={navClientId} />;
@@ -472,7 +470,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
       case 'status-board':    return <ClientStatusBoard onNavigate={navigate} />;
       case 'dashboard':       return <WorkshopDashboard onNavigate={navigate} />;
       case 'scan':            return <PartScanningStation onNavigate={navigate} />;
-      case 'arrival':         return <ArrivalCheckIn onComplete={() => navigate(isAdmin ? 'whiteboard' : 'tasks')} />;
+      case 'arrival':         return <ArrivalCheckIn onComplete={() => navigate(isAdmin ? 'summary' : 'tasks')} />;
       case 'receiving':       return <ReceivingSheet onNavigate={navigate} />;
       case 'quick-entry':     return <QuickJobEntry onDone={() => navigate('tasks')} />;
       case 'dropbox-import':  return <DropboxImport />;

@@ -28,7 +28,7 @@ await db.exec(`
  ALTER TABLE hunt_documents ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT now();
  ALTER TABLE hunt_documents ADD COLUMN IF NOT EXISTS updated_at timestamptz;
 `);
-for (const f of ['034_order_timelines.sql', '035_order_timeline_manual_start_date.sql', '041_task_flow.sql', '042_offline_sync.sql', '043_communications.sql', '044_trophy_photos.sql', '045_hunter_onboarding.sql', '046_hunter_preregister.sql', '047_species_guide.sql', '048_quotes.sql', '049_start_timeline_on_payment.sql', '050_outfitter_link.sql', '051_documents_and_outfitter_chat.sql', '052_document_provinces.sql', '053_hunt_register_checks.sql', '054_permit_profiles_and_ai.sql', '055_progress_reviews.sql', '056_milestone_feedback.sql', '057_department_handover.sql', '058_soak_reports_and_cases.sql', '059_case_client_deadline_and_ai.sql', '060_carry_on_with_good_trophies.sql', '061_credit_and_amend_invoice.sql', '062_live_updates.sql', '063_mount_change_rules.sql', '064_conversation_topics.sql', '065_mark_done_permission_fix.sql', '066_live_team_messages.sql', '067_push_notifications.sql', '069_hunt_receivings.sql', '070_arrival_alerts.sql', '071_missing_parts_followup.sql', '072_client_drafts.sql', '073_local_clients_no_documents.sql', '074_receiving_issues.sql', '075_proforma_cart.sql', '076_change_after_deposit_credit.sql', '077_tanning_already_done.sql', '078_message_photos_and_alerts.sql', '079_message_notifications_for_clients.sql', '080_history_and_kept_messages.sql', '081_registration_type_and_passport.sql', '082_hunt_story.sql', '083_photo_share.sql']) {
+for (const f of ['034_order_timelines.sql', '035_order_timeline_manual_start_date.sql', '041_task_flow.sql', '042_offline_sync.sql', '043_communications.sql', '044_trophy_photos.sql', '045_hunter_onboarding.sql', '046_hunter_preregister.sql', '047_species_guide.sql', '048_quotes.sql', '049_start_timeline_on_payment.sql', '050_outfitter_link.sql', '051_documents_and_outfitter_chat.sql', '052_document_provinces.sql', '053_hunt_register_checks.sql', '054_permit_profiles_and_ai.sql', '055_progress_reviews.sql', '056_milestone_feedback.sql', '057_department_handover.sql', '058_soak_reports_and_cases.sql', '059_case_client_deadline_and_ai.sql', '060_carry_on_with_good_trophies.sql', '061_credit_and_amend_invoice.sql', '062_live_updates.sql', '063_mount_change_rules.sql', '064_conversation_topics.sql', '065_mark_done_permission_fix.sql', '066_live_team_messages.sql', '067_push_notifications.sql', '069_hunt_receivings.sql', '070_arrival_alerts.sql', '071_missing_parts_followup.sql', '072_client_drafts.sql', '073_local_clients_no_documents.sql', '074_receiving_issues.sql', '075_proforma_cart.sql', '076_change_after_deposit_credit.sql', '077_tanning_already_done.sql', '078_message_photos_and_alerts.sql', '079_message_notifications_for_clients.sql', '080_history_and_kept_messages.sql', '081_registration_type_and_passport.sql', '082_hunt_story.sql', '083_photo_share.sql', '084_todo_list.sql']) {
   try { await db.exec(fs.readFileSync(MIG + f, 'utf8')); console.log('migration ok:', f); }
   catch (e) { console.log('MIGRATION FAILED', f, e.message); process.exit(1); }
 }
@@ -1580,5 +1580,36 @@ ok(skin.every(x => x.h >= 1), 'and the move is written in the card history');
 ok((await q(`SELECT count(*)::int n FROM department_checklist_items WHERE dept_key='skinning' AND is_active`))[0].n === 0, 'the Skinning checklist is switched off');
 ok((await q(`SELECT count(*)::int n FROM staff_profiles WHERE 'skinning' = any(works_in) OR 'skinning' = any(manages_departments)`))[0].n === 0
    && (await q(`SELECT 'receiving' = any(works_in) r FROM staff_profiles WHERE id=$1`, [ids.mgr]))[0].r, 'nobody works in Skinning any more: those who did now work in Receiving');
+
+console.log('\nTo-do list');
+await as(ids.admin);
+await db.query(`SELECT public.staff_save_todo_order($1::jsonb)`, [JSON.stringify([{ key: 'ready_to_start', priority: 'high' }, { key: 'to_quote', priority: 'normal' }, { key: 'care', priority: 'low' }, { key: 'leather_ask', priority: 'hidden' }])]);
+const tp = await q(`SELECT key, priority, position FROM todo_priorities ORDER BY position`);
+ok(tp.length === 4 && tp[0].key === 'ready_to_start' && tp[0].priority === 'high' && tp[3].priority === 'hidden', 'management can set the order and priority of the to-do list');
+await db.query(`SELECT public.staff_save_todo_order($1::jsonb)`, [JSON.stringify([{ key: 'to_quote', priority: 'high' }, { key: 'ready_to_start', priority: 'normal' }])]);
+const tp2 = await q(`SELECT key, priority FROM todo_priorities ORDER BY position`);
+ok(tp2[0].key === 'to_quote' && tp2[0].priority === 'high' && tp2.find(r => r.key === 'ready_to_start').priority === 'normal', 'and change it again, the new order replaces the old one');
+ok((await fails(`SELECT public.staff_save_todo_order('[{"key":"x","priority":"urgent"}]'::jsonb)`))?.includes('priority does not exist'), 'only the four priorities exist');
+await as(ids.worker);
+ok((await fails(`SELECT public.staff_save_todo_order('[{"key":"x","priority":"high"}]'::jsonb)`))?.includes('Only management'), 'ordinary staff cannot change the order');
+ok((await q(`SELECT count(*)::int n FROM todo_priorities`))[0].n >= 4, 'but everyone on the staff can see it');
+await as(ids.admin);
+const todoId = (await q(`SELECT public.staff_add_todo('Call the crate supplier', 'Ask about the new prices', 'high', $1, current_date + 2) id`, [ids.worker]))[0].id;
+ok((await q(`SELECT priority FROM todo_priorities WHERE key = 'item:' || $1::text`, [todoId]))[0].priority === 'high', 'management can add their own to-do with a priority');
+const top = (await q(`SELECT key FROM todo_priorities ORDER BY position LIMIT 1`))[0].key;
+ok(top === 'item:' + todoId, 'a new to-do goes to the top');
+await as(ids.worker);
+ok((await fails(`SELECT public.staff_add_todo('Sneaky')`))?.includes('Only management'), 'ordinary staff cannot add to-dos');
+await db.query(`SELECT public.staff_finish_todo($1)`, [todoId]);
+await as(null);
+const fin = (await q(`SELECT done_at IS NOT NULL d, done_by IS NOT NULL b FROM todo_items WHERE id=$1`, [todoId]))[0];
+ok(fin.d && fin.b, 'the person it is for can tick it off, and who did it is kept');
+const otherId = await (async () => { await as(ids.admin); const r = (await q(`SELECT public.staff_add_todo('For someone else', NULL, 'low', NULL, NULL) id`))[0].id; await as(ids.worker); return r; })();
+ok((await fails(`SELECT public.staff_finish_todo($1)`, [otherId]))?.includes('Only the person it is for'), 'a to-do for someone else cannot be ticked off by a worker');
+await as(ids.admin);
+await db.query(`SELECT public.staff_reopen_todo($1)`, [todoId]);
+ok((await q(`SELECT done_at IS NULL u FROM todo_items WHERE id=$1`, [todoId]))[0].u === true, 'management can put it back on the list');
+await as(null);
+ok((await q(`SELECT count(*)::int n FROM audit_log WHERE table_name IN ('todo_items','todo_priorities')`))[0].n >= 6, 'every change to the list is in the history');
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
