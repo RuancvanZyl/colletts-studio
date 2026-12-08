@@ -71,3 +71,15 @@ export async function releaseHunt(huntId: string, preview: ReleasePreview, staff
     });
   }
 }
+
+/** Hunts that have paid (work authorised), whose animals have arrived and chosen a mount, but are still sitting in Receiving. */
+export async function findReadyHunts(): Promise<string[]> {
+  const { data } = await (supabase as any).from('hunt_documents')
+    .select('hunt_id, status, rel:form_data->>released_at, mt:form_data->>mount_type')
+    .eq('doc_type', 'job_card').eq('current_department', 'receiving').eq('status', 'in_progress');
+  const waiting = ((data as any[]) ?? []).filter(x => !x.rel && x.mt && !/^pending instructions$/i.test(x.mt));
+  const ids = [...new Set(waiting.map(x => x.hunt_id as string))];
+  if (!ids.length) return [];
+  const { data: ok } = await (supabase as any).from('client_hunts').select('id').in('id', ids).not('work_authorised_at', 'is', null);
+  return ((ok as any[]) ?? []).map(x => x.id as string);
+}

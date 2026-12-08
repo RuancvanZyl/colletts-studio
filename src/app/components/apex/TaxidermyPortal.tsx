@@ -58,6 +58,7 @@ import { IncomingCards } from './taxidermy/IncomingCards';
 import { RejectionCases } from './taxidermy/RejectionCases';
 import { Quotes } from './taxidermy/Quotes';
 import { OrdersBoard } from './taxidermy/OrdersBoard';
+import { StartWork } from './taxidermy/StartWork';
 import { Outfitters } from './taxidermy/Outfitters';
 import { PaymentsLedger } from './taxidermy/PaymentsLedger';
 import { StationsHome } from './taxidermy/StationsHome';
@@ -122,6 +123,7 @@ type TaxidermyView =
   | 'status-board'
   | 'whiteboard'
   | 'orders'
+  | 'start-work'
   | 'animal-guide'
   | 'quotes'
   | 'outfitters'
@@ -370,7 +372,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
     if (isManager && (view === 'dept-progress' || view === 'orders')) return true;
     if (isManager && view === 'rejections') return true;
     if (isBookkeeper) {
-      return ['summary', 'whiteboard', 'orders', 'dashboard', 'client-inbox', 'payment-confirmation', 'invoices', 'inventory', 'clients', 'hunt-archive', 'client-care', 'deadline-watch', 'awaiting-instruction', 'status-board', 'quotes', 'documents', 'outfitter-chat'].includes(view);
+      return ['summary', 'whiteboard', 'orders', 'start-work', 'dashboard', 'client-inbox', 'payment-confirmation', 'invoices', 'inventory', 'clients', 'hunt-archive', 'client-care', 'deadline-watch', 'awaiting-instruction', 'status-board', 'quotes', 'documents', 'outfitter-chat'].includes(view);
     }
     // Department staff / ground staff: only stations in their departments
     const deptsNeeded = VIEW_DEPT[view];
@@ -405,6 +407,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
     ] },
     { key: 'workshop', label: 'Workshop', icon: Scissors, tabs: [
       { view: 'orders',         label: 'Orders' },
+      { view: 'start-work',     label: 'Ready to start' },
       { view: 'incoming',       label: 'To accept' },
       { view: 'workshop-brief', label: 'Job cards' },
       { view: 'stations',       label: 'Stations' },
@@ -457,6 +460,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
       case 'tasks':           return <MyTasks />;
       case 'summary':         return <TodayScreen onNavigate={navigate} />;
       case 'orders':          return <OrdersBoard onNavigate={navigate} />;
+      case 'start-work':      return <StartWork onNavigate={navigate} />;
       case 'whiteboard':      return <TodayScreen onNavigate={navigate} />;   // the old Whiteboard is now the to-do list
       case 'animal-guide':    return <AnimalGuideEditor />;
       case 'outfitters':      return <Outfitters onOpenQuote={(id) => navigate('quotes', id)} />;
