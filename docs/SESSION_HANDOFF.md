@@ -436,3 +436,8 @@ Owner's rules (2026-11-10): a deposit does not lock an order. A client can chang
 ## Phase 4: one tap to start the work (2026-12-08)
 - New screen Workshop, "Ready to start" (`StartWork.tsx`, `findReadyHunts()` in `lib/releaseHunt.ts`): every hunter who has paid (work authorised), whose animals have arrived and chosen a mount but are still in Receiving. Each card lists the animals, where each will start, what was received, and has one "Start the work" button (same `releaseHunt` as the Quotes popup: animals move into the workshop with the promised date, hunter is told). The to-do row "start the work" now opens this screen instead of Quotes. Still needs a person to tap (decided: not automatic). No SQL.
 - Next: Phase 5, milestones and times on every order.
+
+## Phase 4b: payments to check, then start (2026-12-08)
+- Hunters already upload proof of a bank transfer on their quote (`hunter_submit_payment_proof`, migration 075). Staff now see them in one place: Workshop, "Payments & start" (was "Ready to start"). Section 1: each proof (Open proof, amount they say they paid, "The money is in the bank" with a Yes/Not yet check, which calls `staff_record_payment`; "A different amount" opens the quote). Section 2: paid hunters whose animals are here, with the one-tap "Start the work". Only admin, studio manager and bookkeeper see proofs (existing rule).
+- Fixed in the same push: the Phase 4 edit had also pointed the to-do rows "hunter asked for changes to their quote" at the new screen; they open Quotes again. The row "hunter says they have paid" now opens Payments & start.
+- `loadQuotes` accepts `ids`. No SQL.

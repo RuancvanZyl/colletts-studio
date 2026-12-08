@@ -43,7 +43,7 @@ export function TodayScreen({ onNavigate }: { onNavigate: (view: string, clientI
   // Most urgent first. Each one is a sentence a person can act on.
   const needs: SystemRow[] = ([
     { key: 'to_quote', stage: 'Money', n: toQuote, text: plural(toQuote, 'hunter has chosen their mounts and needs a quote', 'hunters have chosen their mounts and need a quote'), go: 'quotes', tone: 'amber' },
-    { key: 'quote_changes', stage: 'Money', n: changes, text: plural(changes, 'hunter asked for changes to their quote', 'hunters asked for changes to their quote'), go: 'start-work', tone: 'red' },
+    { key: 'quote_changes', stage: 'Money', n: changes, text: plural(changes, 'hunter asked for changes to their quote', 'hunters asked for changes to their quote'), go: 'quotes', tone: 'red' },
     { key: 'awaiting_pay', stage: 'Money', n: awaitingPay, text: plural(awaitingPay, 'accepted quote is waiting for payment', 'accepted quotes are waiting for payment'), go: 'quotes', tone: 'amber' },
     { key: 'ready_to_start', stage: 'Arrivals', n: docs.readyToStart, text: plural(docs.readyToStart, 'hunter has paid and the animals are here: start the work (tap here, then Start the work)', 'hunters have paid and the animals are here: start the work (tap here, then Start the work)'), go: 'start-work', tone: 'red' },
     { key: 'arrived_to_check', stage: 'Arrivals', n: docs.arrivedToCheck, text: plural(docs.arrivedToCheck, 'hunter\'s trophies have arrived and need a condition report', 'hunters\' trophies have arrived and need a condition report'), go: 'receiving', tone: 'red' },

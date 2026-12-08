@@ -40,10 +40,11 @@ export interface Quote {
   proof_paths?: string[] | null; proof_at?: string | null; proof_note?: string | null; proof_checked_at?: string | null; lines: QuoteLine[]; payments: QuotePayment[]; amendments: Amendment[];
 }
 
-export async function loadQuotes(filter: { huntId?: string; clientId?: string }): Promise<Quote[]> {
+export async function loadQuotes(filter: { huntId?: string; clientId?: string; ids?: string[] }): Promise<Quote[]> {
   let q = (supabase as any).from('quotes').select('*').order('created_at', { ascending: false });
   if (filter.huntId) q = q.eq('hunt_id', filter.huntId);
   if (filter.clientId) q = q.eq('client_id', filter.clientId);
+  if (filter.ids) q = q.in('id', filter.ids);
   const { data: quotes } = await q;
   const ids = (quotes ?? []).map((x: any) => x.id);
   if (!ids.length) return [];

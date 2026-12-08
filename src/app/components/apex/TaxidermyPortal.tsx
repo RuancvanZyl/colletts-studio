@@ -407,7 +407,7 @@ export function TaxidermyPortal({ onLogout }: TaxidermyPortalProps) {
     ] },
     { key: 'workshop', label: 'Workshop', icon: Scissors, tabs: [
       { view: 'orders',         label: 'Orders' },
-      { view: 'start-work',     label: 'Ready to start' },
+      { view: 'start-work',     label: 'Payments & start' },
       { view: 'incoming',       label: 'To accept' },
       { view: 'workshop-brief', label: 'Job cards' },
       { view: 'stations',       label: 'Stations' },
